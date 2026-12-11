@@ -1,0 +1,53 @@
+repo = "TAILSCALE_CMD"
+
+[[command]]
+name = "Connect"
+kind = "manual"
+desc = "runs tailscale up --ssh, then lists every device on the tailnet"
+plain = "Joins this computer to the tailnet and lets peers SSH in, key-free."
+output = "no files, connects the network interface and prints a login URL on first run"
+next = "run List-Cameras once the pi shows up in the peer list"
+before = ""
+group = ""
+run = "sudo tailscale up --ssh\ntailscale status"
+session = false
+repo_choice = []
+
+[[command]]
+name = "SSH_Test_Ping"
+kind = "ui_script"
+desc = "lists online peers, runs tailscale ping, then tailscale ssh user@host and prints hostname"
+plain = "Asks which online tailnet device to target, then checks ping and SSH into it."
+output = "prints to this terminal, writes nothing"
+next = ""
+before = "add the device's login user to ssh_users.conf, or type it at the prompt"
+group = ""
+run = "./SCRIPTS/ssh_test_ping.sh"
+session = true
+repo_choice = []
+
+[[command]]
+name = "List-Cameras"
+kind = "ui_script"
+desc = "SSHes into the pi over the tailnet and lists /dev/video* plus v4l2-ctl detail"
+plain = "Shows which of the pi's four USB webcams are present, as /dev/videoN."
+output = "prints to this terminal, writes nothing"
+next = "run View-Camera and pick a webcam from its menu"
+before = "set PI_HOST in pi_host.conf first"
+group = ""
+run = "./SCRIPTS/list_cameras.sh"
+session = false
+repo_choice = []
+
+[[command]]
+name = "View-Camera"
+kind = "ui_script"
+desc = "lists /dev/v4l/by-id capture nodes on the pi, streams the pick as mjpeg into ffplay"
+plain = "Asks which USB webcam plugged into the pi to show, then opens it in a local window."
+output = "opens an ffplay window, writes nothing to disk"
+next = ""
+before = "set PI_HOST in pi_host.conf first"
+group = "cameras"
+run = "./SCRIPTS/view_camera.sh"
+session = true
+repo_choice = []
